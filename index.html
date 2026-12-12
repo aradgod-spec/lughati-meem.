@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>صائد كلمات حرف الميم (م) - مع التخاطب الصوتي</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0; overflow: hidden;
+      background: linear-gradient(180deg, #4FC3F7 0%, #B3E5FC 70%, #81C784 70%, #4CAF50 100%);
+      height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .card {
+      background: #ffffff; border-radius: 26px; padding: 24px; width: 90%; max-width: 430px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.18); text-align: center; border: 5px solid #FFB300;
+      z-index: 10;
+    }
+    h1 { color: #0277BD; font-size: 1.5rem; margin: 0 0 8px; }
+    p { color: #455A64; font-size: 1rem; margin: 0 0 16px; }
+    input {
+      width: 100%; padding: 14px; font-size: 1.15rem; border-radius: 16px;
+      border: 3px solid #81D4FA; text-align: center; margin-bottom: 12px; outline: none;
+    }
+    input:focus { border-color: #0288D1; }
+    .btn {
+      background: #FF6F00; color: #fff; border: none; padding: 15px 28px; font-size: 1.2rem;
+      font-weight: bold; border-radius: 18px; cursor: pointer; width: 100%;
+      box-shadow: 0 6px 0 #E65100; transition: transform 0.1s;
+    }
+    .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #E65100; }
+
+    #game-container {
+      position: relative; width: 100%; max-width: 500px; height: 100vh;
+      overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255, 255, 255, 0.94); margin: 12px; padding: 10px 16px;
+      border-radius: 20px; border: 3px solid #FFB300; font-weight: bold; color: #01579B;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 5;
+    }
+    .target-banner {
+      background: #FFF9C4; border: 2px dashed #FBC02D; border-radius: 16px;
+      margin: 0 12px; padding: 8px; text-align: center; font-weight: bold;
+      color: #E65100; font-size: 1rem; z-index: 5;
+    }
+    #play-area {
+      position: relative; flex: 1; width: 100%; touch-action: none;
+    }
+    .falling-item {
+      position: absolute; top: -90px; width: 92px; height: 92px;
+      background: #ffffff; border-radius: 50%; border: 4px solid #29B6F6;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.15); cursor: pointer;
+    }
+    .falling-item .emoji { font-size: 2.1rem; line-height: 1; }
+    .falling-item .word { font-size: 1.05rem; font-weight: bold; color: #1A237E; margin-top: 2px; }
+
+    #player {
+      position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+      width: 105px; height: 95px; background: #FFCA28; border-radius: 24px;
+      border: 4px solid #FF6F00; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+      transition: left 0.08s linear;
+    }
+    #player .avatar { font-size: 2.6rem; line-height: 1; }
+    #player .basket { font-size: 0.9rem; font-weight: bold; color: #4E342E; margin-top: 2px; }
+
+    .controls {
+      display: flex; justify-content: space-between; gap: 16px; padding: 12px 20px 22px;
+      background: rgba(255,255,255,0.25); z-index: 5;
+    }
+    .ctrl-btn {
+      flex: 1; background: #0288D1; color: white; border: none; padding: 16px;
+      font-size: 1.5rem; border-radius: 20px; box-shadow: 0 5px 0 #01579B; cursor: pointer;
+    }
+    .ctrl-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #01579B; }
+
+    /* نافذة التخاطب الصوتي */
+    #speech-modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      display: flex; align-items: center; justify-content: center; z-index: 50;
+    }
+    .modal-box {
+      background: #fff; border-radius: 28px; padding: 24px; width: 88%; max-width: 390px;
+      text-align: center; border: 5px solid #4CAF50; box-shadow: 0 16px 36px rgba(0,0,0,0.3);
+    }
+    .mic-btn {
+      background: #E53935; color: #fff; border: none; width: 90px; height: 90px;
+      border-radius: 50%; font-size: 2.5rem; cursor: pointer; margin: 12px auto;
+      box-shadow: 0 6px 0 #B71C1C; display: flex; align-items: center; justify-content: center;
+    }
+    .mic-btn.listening {
+      background: #43A047; box-shadow: 0 0 0 12px rgba(67, 160, 71, 0.3);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .sub-actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+    .small-btn {
+      background: #ECEFF1; border: none; padding: 10px 16px; border-radius: 12px;
+      font-weight: bold; color: #37474F; cursor: pointer; font-size: 0.95rem;
+    }
+    .hidden { display: none !important; }
+    .feedback-pop {
+      position: absolute; font-size: 1.4rem; font-weight: bold; pointer-events: none;
+      animation: floatUp 0.9s ease-out forwards; z-index: 20;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة البداية -->
+  <div id="welcome-screen" class="card">
+    <div style="font-size: 3.4rem;">👦🎤</div>
+    <h1>صائد كلمات حرف الميم (م)</h1>
+    <p>التقط الكلمة وانطقها بصوتك يا بطل!</p>
+    <input type="text" id="student-name" placeholder="اكتب اسمك هنا..." />
+    <input type="text" id="student-grade" placeholder="الصف (مثال: أول / أ)" />
+    <button class="btn" onclick="startGame()">ابدأ المغامرة 🚀</button>
+  </div>
+
+  <!-- شاشة اللعبة الحركية -->
+  <div id="game-container" class="hidden">
+    <div class="hud">
+      <span>👤 <span id="player-title"></span></span>
+      <span>⭐ <span id="score">0</span> / 8</span>
+      <span>❤️ <span id="lives">3</span></span>
+    </div>
+
+    <div class="target-banner">
+      التقط كلمات حرف (م) ثم انطقها في الميكروفون! 🎤
+    </div>
+
+    <div id="play-area">
+      <div id="player">
+        <span class="avatar">👦</span>
+        <span class="basket">سلة (م) 🧺</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn" onpointerdown="movePlayer(1)">يمين ➡️</button>
+      <button class="ctrl-btn" onpointerdown="movePlayer(-1)">⬅️ يسار</button>
+    </div>
+  </div>
+
+  <!-- نافذة تحدي التخاطب الصوتي -->
+  <div id="speech-modal" class="hidden">
+    <div class="modal-box">
+      <div id="modal-emoji" style="font-size: 4rem;">🍌</div>
+      <h2 id="modal-word" style="color:#1B5E20; font-size:2rem; margin:6px 0;">مَوْز</h2>
+      <p id="modal-status" style="color:#E65100; font-weight:bold; min-height:24px;">
+        اضغط الميكروفون وانطق الكلمة بصوتك!
+      </p>
+      <button id="mic-trigger" class="mic-btn" onclick="startListening()">🎤</button>
+      <div class="sub-actions">
+        <button class="small-btn" onclick="replayTargetWord()">🔊 اسمعها مرة أخرى</button>
+        <button class="small-btn" onclick="skipSpeechChallenge()">تخطي ⏭️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شاشة النهاية -->
+  <div id="end-screen" class="card hidden">
+    <div id="end-emoji" style="font-size: 3.8rem;">🏆</div>
+    <h1 id="end-title">رائع!</h1>
+    <p id="end-msg"></p>
+    <button class="btn" onclick="location.reload()">العب مرة أخرى 🔄</button>
+  </div>
+
+  <script>
+    const GOOGLE_SHEET_URL = "";
+
+    const lessonItems = [
+      { word: "مِشْعَل", clean: "مشعل", emoji: "👦", hasMeem: true },
+      { word: "مَرْيَم", clean: "مريم", emoji: "👧", hasMeem: true },
+      { word: "مُهَنَّد", clean: "مهند", emoji: "🧒", hasMeem: true },
+      { word: "مَوْز",   clean: "موز",  emoji: "🍌", hasMeem: true },
+      { word: "قَلَم",   clean: "قلم",  emoji: "✏️", hasMeem: true },
+      { word: "مَاء",    clean: "ماء",  emoji: "💧", hasMeem: true },
+      { word: "جَمَل",   clean: "جمل",  emoji: "🐪", hasMeem: true },
+      { word: "أَسَد",   clean: "اسد",  emoji: "🦁", hasMeem: false },
+      { word: "بَيْت",   clean: "بيت",  emoji: "🏠", hasMeem: false },
+      { word: "تُفَّاح", clean: "تفاح", emoji: "🍎", hasMeem: false }
+    ];
+
+    let score = 0;
+    let lives = 3;
+    let playerX = 50;
+    let gameActive = false;
+    let isPaused = false;
+    let spawnTimer = null;
+    let currentTarget = null;
+
+    // نطق بنبرة صوت طفل
+    function speakChild(text, callback) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ar-SA';
+        utter.pitch = 1.65;
+        utter.rate = 0.92;
+        if (callback) utter.onend = callback;
+        window.speechSynthesis.speak(utter);
+      } else if (callback) {
+        callback();
+      }
+    }
+
+    // إزالة التشكيل وتوحيد الهمزات لمقارنة نطق الطفل بمرونة
+    function normalizeArabic(str) {
+      return str
+        .replace(/[\u064B-\u065F\u0670]/g, '') // إزالة الحركات
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/^ال/, '') // التسامح مع "ال" التعريف مثل الموز
+        .trim();
+    }
+
+    function startGame() {
+      const name = document.getElementById('student-name').value.trim();
+      const grade = document.getElementById('student-grade').value.trim() || "أول ابتدائي";
+      if (!name) {
+        alert("اكتب اسمك أولاً يا بطل!");
+        return;
+      }
+      localStorage.setItem('lughati_player', name);
+      localStorage.setItem('lughati_grade', grade);
+
+      document.getElementById('player-title').textContent = name;
+      document.getElementById('welcome-screen').classList.add('hidden');
