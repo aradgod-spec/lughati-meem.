@@ -12,31 +12,28 @@
       min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .card {
-      background: #ffffff; border-radius: 24px; padding: 22px; width: 90%; max-width: 410px;
+      background: #fff; border-radius: 24px; padding: 22px; width: 90%; max-width: 400px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.15); text-align: center; border: 4px solid #FFB300;
     }
-    h1 { color: #0277BD; font-size: 1.45rem; margin: 0 0 8px; }
+    h1 { color: #0277BD; font-size: 1.4rem; margin: 0 0 8px; }
     p { color: #455A64; font-size: 0.95rem; margin: 0 0 14px; }
     input {
       width: 100%; padding: 14px; font-size: 1.1rem; border-radius: 14px;
       border: 2px solid #81D4FA; text-align: center; margin-bottom: 12px;
-      background: #F9FBFD; color: #000; -webkit-user-select: text; user-select: text;
+      background: #F9FBFD; color: #000;
     }
-    input:focus { border-color: #0288D1; outline: none; background: #fff; }
     .btn {
       background: #FF6F00; color: #fff; border: none; padding: 14px; font-size: 1.15rem;
       font-weight: bold; border-radius: 16px; cursor: pointer; width: 100%;
       box-shadow: 0 5px 0 #E65100;
     }
-    .btn:active { transform: translateY(3px); }
-
     #game-container {
       position: fixed; inset: 0; max-width: 500px; margin: 0 auto;
       display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
     }
     .hud {
       display: flex; justify-content: space-between; align-items: center;
-      background: #ffffff; margin: 10px; padding: 10px 14px;
+      background: #fff; margin: 10px; padding: 10px 14px;
       border-radius: 16px; border: 3px solid #FFB300; font-weight: bold; color: #01579B;
     }
     .target-banner {
@@ -46,13 +43,12 @@
     #play-area { position: relative; flex: 1; width: 100%; overflow: hidden; }
     .falling-item {
       position: absolute; top: 0; width: 86px; height: 86px;
-      background: #ffffff; border-radius: 50%; border: 3px solid #29B6F6;
+      background: #fff; border-radius: 50%; border: 3px solid #29B6F6;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.12); will-change: transform;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
     }
     .falling-item .emoji { font-size: 1.9rem; line-height: 1; }
     .falling-item .word { font-size: 1rem; font-weight: bold; color: #1A237E; }
-
     #player {
       position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
       width: 96px; height: 84px; background: #FFCA28; border-radius: 20px;
@@ -61,15 +57,11 @@
     }
     #player .avatar { font-size: 2.2rem; line-height: 1; }
     #player .basket { font-size: 0.85rem; font-weight: bold; color: #4E342E; }
-
-    .controls {
-      display: flex; gap: 14px; padding: 10px 16px 18px; background: rgba(255,255,255,0.3);
-    }
+    .controls { display: flex; gap: 14px; padding: 10px 16px 18px; background: rgba(255,255,255,0.3); }
     .ctrl-btn {
-      flex: 1; background: #0288D1; color: white; border: none; padding: 14px;
+      flex: 1; background: #0288D1; color: #fff; border: none; padding: 14px;
       font-size: 1.4rem; border-radius: 16px; box-shadow: 0 4px 0 #01579B; cursor: pointer;
     }
-
     #speech-modal {
       position: fixed; inset: 0; background: rgba(0,0,0,0.65);
       display: flex; align-items: center; justify-content: center; z-index: 50;
@@ -98,9 +90,9 @@
     <div style="font-size: 3rem;">👦🎤</div>
     <h1>صائد كلمات حرف الميم (م)</h1>
     <p>التقط الكلمة وانطقها بصوتك يا بطل!</p>
-    <input type="text" id="student-name" placeholder="اكتب اسمك هنا..." autocomplete="off" />
-    <input type="text" id="student-grade" placeholder="الصف (مثال: أول / أ)" autocomplete="off" />
-    <button type="button" class="btn" onclick="startGame()">ابدأ اللعب 🚀</button>
+    <input type="text" id="student-name" placeholder="اكتب اسمك هنا..." />
+    <input type="text" id="student-grade" placeholder="الصف (مثال: أول / أ)" />
+    <button type="button" class="btn" id="start-btn">ابدأ اللعب 🚀</button>
   </div>
 
   <div id="game-container" class="hidden">
@@ -109,21 +101,16 @@
       <span>⭐ <span id="score">0</span> / 8</span>
       <span>❤️ <span id="lives">3</span></span>
     </div>
-
-    <div class="target-banner">
-      التقط كلمات حرف (م) ثم انطقها في الميكروفون! 🎤
-    </div>
-
+    <div class="target-banner">التقط كلمات حرف (م) ثم انطقها في الميكروفون! 🎤</div>
     <div id="play-area">
       <div id="player">
         <span class="avatar">👦</span>
         <span class="basket">سلة (م) 🧺</span>
       </div>
     </div>
-
     <div class="controls">
-      <button type="button" class="ctrl-btn" onclick="movePlayer(1)">يمين ➡️</button>
-      <button type="button" class="ctrl-btn" onclick="movePlayer(-1)">⬅️ يسار</button>
+      <button type="button" class="ctrl-btn" id="btn-right">يمين ➡️</button>
+      <button type="button" class="ctrl-btn" id="btn-left">⬅️ يسار</button>
     </div>
   </div>
 
@@ -132,10 +119,10 @@
       <div id="modal-emoji" style="font-size: 3.5rem;">🍌</div>
       <h2 id="modal-word" style="color:#1B5E20; font-size:1.8rem; margin:6px 0;">مَوْز</h2>
       <p id="modal-status" style="color:#E65100; font-weight:bold;">اضغط الميكروفون وانطق الكلمة!</p>
-      <button type="button" id="mic-trigger" class="mic-btn" onclick="startListening()">🎤</button>
+      <button type="button" id="mic-trigger" class="mic-btn">🎤</button>
       <div class="sub-actions">
-        <button type="button" class="small-btn" onclick="replayTargetWord()">🔊 اسمعها</button>
-        <button type="button" class="small-btn" onclick="completeWordSuccess()">تخطي ⏭️</button>
+        <button type="button" class="small-btn" id="btn-replay">🔊 اسمعها</button>
+        <button type="button" class="small-btn" id="btn-skip">تخطي ⏭️</button>
       </div>
     </div>
   </div>
@@ -148,93 +135,145 @@
   </div>
 
   <script>
-    const lessonItems = [
-      { word: "مِشْعَل", clean: "مشعل", emoji: "👦", hasMeem: true },
-      { word: "مَرْيَم", clean: "مريم", emoji: "👧", hasMeem: true },
-      { word: "مُهَنَّد", clean: "مهند", emoji: "🧒", hasMeem: true },
-      { word: "مَوْز",   clean: "موز",  emoji: "🍌", hasMeem: true },
-      { word: "قَلَم",   clean: "قلم",  emoji: "✏️", hasMeem: true },
-      { word: "مَاء",    clean: "ماء",  emoji: "💧", hasMeem: true },
-      { word: "أَسَد",   clean: "اسد",  emoji: "🦁", hasMeem: false },
-      { word: "بَيْت",   clean: "بيت",  emoji: "🏠", hasMeem: false },
-      { word: "تُفَّاح", clean: "تفاح", emoji: "🍎", hasMeem: false }
+    const items = [
+      { word: "مِشْعَل", clean: "مشعل", emoji: "👦", ok: true },
+      { word: "مَرْيَم", clean: "مريم", emoji: "👧", ok: true },
+      { word: "مُهَنَّد", clean: "مهند", emoji: "🧒", ok: true },
+      { word: "مَوْز",   clean: "موز",  emoji: "🍌", ok: true },
+      { word: "قَلَم",   clean: "قلم",  emoji: "✏️", ok: true },
+      { word: "مَاء",    clean: "ماء",  emoji: "💧", ok: true },
+      { word: "أَسَد",   clean: "اسد",  emoji: "🦁", ok: false },
+      { word: "بَيْت",   clean: "بيت",  emoji: "🏠", ok: false }
     ];
 
-    let score = 0, lives = 3, playerX = 50;
-    let gameActive = false, isPaused = false;
-    let activeItem = null, itemY = 0, currentTarget = null;
+    let score = 0, lives = 3, px = 50, active = false, paused = false;
+    let curEl = null, curData = null, itemY = 0;
 
-    function speakChild(text, callback) {
+    function speak(txt, cb) {
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = 'ar-SA';
-          utter.pitch = 1.6;
-          utter.rate = 0.95;
-          if (callback) utter.onend = callback;
-          window.speechSynthesis.speak(utter);
+          const u = new SpeechSynthesisUtterance(txt);
+          u.lang = 'ar-SA'; u.pitch = 1.6; u.rate = 0.95;
+          if (cb) u.onend = cb;
+          window.speechSynthesis.speak(u);
           return;
         }
       } catch (e) {}
-      if (callback) setTimeout(callback, 600);
+      if (cb) setTimeout(cb, 500);
     }
 
-    function normalizeArabic(str) {
-      return str.replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/^ال/, '').trim();
+    function cleanAr(s) {
+      return s.replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/^ال/, '').trim();
     }
 
-    function startGame() {
-      const nameInput = document.getElementById('student-name');
-      const name = nameInput.value.trim() || "البطل";
+    document.getElementById('start-btn').onclick = () => {
+      const name = document.getElementById('student-name').value.trim() || "البطل";
       document.getElementById('player-title').textContent = name;
       document.getElementById('welcome-screen').classList.add('hidden');
       document.getElementById('game-container').classList.remove('hidden');
+      score = 0; lives = 3; px = 50; active = true; paused = false;
+      document.getElementById('player').style.left = px + '%';
+      speak("أهلاً يا " + name);
+      spawn();
+      requestAnimationFrame(loop);
+    };
 
-      score = 0; lives = 3; playerX = 50;
-      gameActive = true; isPaused = false;
-      updatePlayerPos();
-      speakChild("أهلاً يا " + name);
-      spawnSingleItem();
-      requestAnimationFrame(gameLoop);
-    }
+    document.getElementById('btn-right').onclick = () => {
+      if (active && !paused) { px = Math.min(86, px + 16); document.getElementById('player').style.left = px + '%'; }
+    };
+    document.getElementById('btn-left').onclick = () => {
+      if (active && !paused) { px = Math.max(14, px - 16); document.getElementById('player').style.left = px + '%'; }
+    };
 
-    function movePlayer(dir) {
-      if (!gameActive || isPaused) return;
-      playerX = Math.max(14, Math.min(86, playerX + dir * 16));
-      updatePlayerPos();
-    }
-
-    function updatePlayerPos() {
-      document.getElementById('player').style.left = playerX + '%';
-    }
-
-    function spawnSingleItem() {
-      const playArea = document.getElementById('play-area');
-      if (activeItem) activeItem.remove();
-
-      const data = lessonItems[Math.floor(Math.random() * lessonItems.length)];
-      const el = document.createElement('div');
-      el.className = 'falling-item';
-      el.style.left = (Math.floor(Math.random() * 68) + 12) + '%';
-      el.innerHTML = `<span class="emoji">${data.emoji}</span><span class="word">${data.word}</span>`;
-      el.onclick = () => speakChild(data.word);
-      playArea.appendChild(el);
-
-      activeItem = el;
-      activeItem.dataset.info = JSON.stringify(data);
+    function spawn() {
+      const area = document.getElementById('play-area');
+      if (curEl) curEl.remove();
+      curData = items[Math.floor(Math.random() * items.length)];
+      curEl = document.createElement('div');
+      curEl.className = 'falling-item';
+      curEl.style.left = (Math.floor(Math.random() * 68) + 12) + '%';
+      curEl.innerHTML = `<span class="emoji">${curData.emoji}</span><span class="word">${curData.word}</span>`;
+      curEl.onclick = () => speak(curData.word);
+      area.appendChild(curEl);
       itemY = -80;
     }
 
-    function gameLoop() {
-      if (!gameActive) return;
-      if (!isPaused && activeItem) {
-        const playArea = document.getElementById('play-area');
-        itemY += 2.8;
-        activeItem.style.transform = `translateY(${itemY}px)`;
+    function loop() {
+      if (!active) return;
+      if (!paused && curEl) {
+        const area = document.getElementById('play-area');
+        itemY += 2.6;
+        curEl.style.transform = `translateY(${itemY}px)`;
+        const p = document.getElementById('player').getBoundingClientRect();
+        const i = curEl.getBoundingClientRect();
+        if (!(i.right < p.left + 8 || i.left > p.right - 8 || i.bottom < p.top + 10 || i.top > p.bottom)) {
+          curEl.remove(); curEl = null;
+          if (curData.ok) {
+            paused = true;
+            document.getElementById('modal-emoji').textContent = curData.emoji;
+            document.getElementById('modal-word').textContent = curData.word;
+            document.getElementById('modal-status').textContent = "اضغط الميكروفون وقل: " + curData.word;
+            document.getElementById('speech-modal').classList.remove('hidden');
+            speak("قل: " + curData.word);
+          } else {
+            lives--;
+            document.getElementById('lives').textContent = lives;
+            speak("خطأ، ليس فيها حرف الميم");
+            if (lives <= 0) return end(false);
+            spawn();
+          }
+        } else if (itemY > area.clientHeight) {
+          spawn();
+        }
+      }
+      requestAnimationFrame(loop);
+    }
 
-        const pRect = document.getElementById('player').getBoundingClientRect();
-        const iRect = activeItem.getBoundingClientRect();
+    document.getElementById('btn-replay').onclick = () => { if (curData) speak(curData.word); };
+    document.getElementById('btn-skip').onclick = nextWord;
 
-        const hit = !(iRect.right < pRect.left + 8 || iRect.left > pRect.right - 8 || iRect.bottom < pRect.top + 10 || iRect.top > pRect.bottom);
+    document.getElementById('mic-trigger').onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { document.getElementById('modal-status').textContent = "اضغط تخطي للمتابعة"; return; }
+      const rec = new SR();
+      rec.lang = 'ar-SA';
+      const btn = document.getElementById('mic-trigger');
+      btn.classList.add('listening');
+      document.getElementById('modal-status').textContent = "أستمع إليك... 🎤";
+      rec.onresult = (e) => {
+        btn.classList.remove('listening');
+        const said = e.results[0][0].transcript;
+        if (cleanAr(said).includes(cleanAr(curData.clean))) {
+          document.getElementById('modal-status').textContent = "ممتاز! 🌟";
+          speak("ممتاز يا بطل!", nextWord);
+        } else {
+          document.getElementById('modal-status').textContent = "سمعت: " + said + " — حاول مرة أخرى!";
+          speak("خطأ، قل: " + curData.word);
+        }
+      };
+      rec.onerror = () => { btn.classList.remove('listening'); document.getElementById('modal-status').textContent = "حاول مرة أخرى"; };
+      rec.start();
+    };
 
+    function nextWord() {
+      document.getElementById('speech-modal').classList.add('hidden');
+      score++;
+      document.getElementById('score').textContent = score;
+      paused = false;
+      if (score >= 8) end(true); else spawn();
+    }
+
+    function end(won) {
+      active = false;
+      const name = document.getElementById('player-title').textContent;
+      document.getElementById('game-container').classList.add('hidden');
+      document.getElementById('end-screen').classList.remove('hidden');
+      document.getElementById('end-emoji').textContent = won ? "🏆" : "💪";
+      document.getElementById('end-title').textContent = won ? "أحسنت يا " + name + "!" : "حاول مرة أخرى";
+      document.getElementById('end-msg').textContent = won ? "أكملت كلمات حرف الميم!" : "جمعت " + score + " نقاط";
+      speak(won ? "مبروك يا بطل!" : "حاول مرة أخرى!");
+    }
+  </script>
+</body>
+</html>
